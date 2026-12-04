@@ -1,0 +1,69 @@
+# Показатели оценки: долг, мультипликаторы, стоимость. Использует меры из financials.yml.
+version: 1
+
+semantic_models:
+  - name: peer_multiples
+    description: Мультипликаторы компаний-аналогов на дату оценки (одна строка — один аналог).
+    source: peer_multiples
+    kind: table
+    key: peer
+    period_column: as_of
+    dimensions:
+      - {name: as_of, type: time}
+      - {name: country, type: categorical}
+    measures:
+      - {name: ev_ebitda_median, label: Медиана EV/EBITDA, column: ev_ebitda, agg: median, unit: x}
+      - {name: ev_ebitda_mean, label: Среднее EV/EBITDA, column: ev_ebitda, agg: mean, unit: x}
+      - {name: peer_count, label: Число аналогов, column: ev_ebitda, agg: count, unit: count}
+
+metrics:
+  - name: total_debt
+    label: Процентный долг
+    type: derived
+    type_params:
+      expr: short_term_debt + long_term_debt
+      metrics: [short_term_debt, long_term_debt]
+
+  - name: net_debt
+    label: Чистый долг (методика практики)
+    description: Процентный долг плюс аренда по МСФО 16 минус денежные средства (kb/methodology/net-debt.md).
+    type: derived
+    type_params:
+      expr: total_debt + lease_liabilities - cash
+      metrics: [total_debt, lease_liabilities, cash]
+
+  - name: net_debt_to_ebitda
+    label: Чистый долг / EBITDA
+    type: ratio
+    unit: x
+    type_params: {numerator: net_debt, denominator: ebitda}
+
+  - name: median_ev_ebitda
+    label: Медиана EV/EBITDA аналогов
+    type: simple
+    type_params: {measure: ev_ebitda_median}
+
+  - name: mean_ev_ebitda
+    label: Среднее EV/EBITDA аналогов (справочно)
+    type: simple
+    type_params: {measure: ev_ebitda_mean}
+
+  - name: peer_count
+    label: Число аналогов
+    type: simple
+    type_params: {measure: peer_count}
+
+  - name: ev_market_approach
+    label: Стоимость бизнеса (EV), сравнительный подход
+    description: Медиана EV/EBITDA аналогов × скорректированная EBITDA (kb/methodology/market-approach.md).
+    type: derived
+    type_params:
+      expr: median_ev_ebitda * adjusted_ebitda
+      metrics: [median_ev_ebitda, adjusted_ebitda]
+
+  - name: equity_value_market_approach
+    label: Стоимость собственного капитала, сравнительный подход
+    type: derived
+    type_params:
+      expr: ev_market_approach - net_debt
+      metrics: [ev_market_approach, net_debt]

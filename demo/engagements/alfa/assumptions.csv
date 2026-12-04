@@ -1,0 +1,2 @@
+id,name,value,unit,rationale,source,approved_by,approved_at
+A-01,terminal_growth,2.0,%,"Предложение аналитика: ориентир долгосрочной инфляции в еврозоне. Требует утверждения менеджером проекта (методика DCF, раздел «Допущения»)",demo/kb/methodology/dcf.md,,

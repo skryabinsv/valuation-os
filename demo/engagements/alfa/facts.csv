@@ -1,0 +1,26 @@
+id,metric,period,value,currency,scale,basis,source,locator,note
+F-001,revenue,2023,41250,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,revenue:2023,
+F-002,revenue,2024,46380,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,revenue:2024,
+F-003,revenue,2025,51870,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,revenue:2025,
+F-004,ebit,2023,4200,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,ebit:2023,
+F-005,ebit,2024,5340,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,ebit:2024,
+F-006,ebit,2025,5410,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,ebit:2025,
+F-007,depreciation_amortization,2023,-1020,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,depreciation_amortization:2023,со знаком минус как в отчётности
+F-008,depreciation_amortization,2024,-1140,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,depreciation_amortization:2024,со знаком минус как в отчётности
+F-009,depreciation_amortization,2025,-1260,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,depreciation_amortization:2025,со знаком минус как в отчётности
+F-010,net_income,2025,3600,EUR,1000,audited,demo/engagements/alfa/sources/pnl_2023_2025.csv,net_income:2025,
+F-011,cash,2024,3150,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,cash:2024,на 31.12.2024
+F-012,cash,2025,4280,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,cash:2025,на 31.12.2025
+F-013,short_term_debt,2024,2000,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,short_term_debt:2024,на 31.12.2024
+F-014,short_term_debt,2025,2500,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,short_term_debt:2025,на 31.12.2025
+F-015,long_term_debt,2024,11000,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,long_term_debt:2024,на 31.12.2024
+F-016,long_term_debt,2025,10000,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,long_term_debt:2025,на 31.12.2025
+F-017,lease_liabilities,2024,3400,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,lease_liabilities:2024,МСФО 16
+F-018,lease_liabilities,2025,3900,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,lease_liabilities:2025,МСФО 16
+F-019,trade_receivables,2025,8640,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,trade_receivables:2025,
+F-020,inventory,2025,2410,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,inventory:2025,
+F-021,trade_payables,2025,6950,EUR,1000,audited,demo/engagements/alfa/sources/balance_2024_2025.csv,trade_payables:2025,
+F-022,revenue,2025,52100,EUR,1000,management,demo/engagements/alfa/sources/management_accounts_2025.md,L9,не аудировано; включает 230 тыс. EUR внутригрупповых продаж (L13)
+F-023,normalization_adjustment,2025,450,EUR,1000,adjustment,demo/engagements/alfa/sources/management_accounts_2025.md,L17,судебный спор: разовый расход прибавляется к EBITDA; подтверждение — решение суда
+F-024,normalization_adjustment,2025,300,EUR,1000,adjustment,demo/engagements/alfa/sources/management_accounts_2025.md,L18,переезд РЦ: разовый расход прибавляется к EBITDA; подтверждение — акты подряда
+F-025,total_debt,2025,12.5,EUR,1000000,contract,demo/engagements/alfa/sources/loan_agreement_summary.md,L6,по кредитному договору; совпадает с балансом 2500+10000

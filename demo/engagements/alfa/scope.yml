@@ -1,0 +1,14 @@
+# Описание проекта для семантического слоя (scripts/metrics.py).
+scope: alfa
+title: Альфа Логистик — оценка 100% акций (демо-проект ALFA-2026-01)
+semantic:
+  - semantic/financials.yml
+  - semantic/valuation.yml
+reporting:
+  currency: EUR
+  scale: 1000
+  unit_label: тыс. EUR
+data:
+  facts: facts.csv
+  peer_multiples: sources/market_multiples.csv
+  assumptions: assumptions.csv

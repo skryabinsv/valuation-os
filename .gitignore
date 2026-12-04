@@ -1,0 +1,25 @@
+# Личная зона владельца — никогда в git
+/me/
+# Клиентские данные — никогда в git (можно сделать ссылкой на корпоративное хранилище)
+/engagements/
+# Установленные файлы владельца, которые могут содержать сведения о практике.
+# В своём ПРИВАТНОМ репозитории уберите эти строки, чтобы версионировать их.
+/SETUP.md
+/START.md
+/OS.md
+/BUSINESS.md
+/GLOSSARY.md
+/DATA_POLICY.md
+/kb/
+/practice/
+# Прогоны eval
+/evals/runs/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Локальные настройки агентов и ОС
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+# Производные метрики только этого проекта. Формат — как раздел metrics в semantic/*.yml.
+# Пример:
+# metrics:
+#   - name: ev_market_approach_mean
+#     label: EV по среднему мультипликатору (справочно)
+#     type: derived
+#     type_params:
+#       expr: mean_ev_ebitda * adjusted_ebitda
+#       metrics: [mean_ev_ebitda, adjusted_ebitda]
+metrics: []

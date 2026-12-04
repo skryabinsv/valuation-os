@@ -1,0 +1,12 @@
+# Управленческие данные практики: загрузка команды и портфель проектов (демо).
+scope: practice
+title: Демо-практика — загрузка и портфель
+semantic:
+  - semantic/practice.yml
+reporting:
+  currency: EUR
+  scale: 1
+  unit_label: EUR
+data:
+  timesheets: timesheets_2026-11.csv
+  engagements: engagements_register.csv

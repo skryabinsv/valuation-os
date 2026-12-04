@@ -1,0 +1,68 @@
+# Управленческие показатели практики: загрузка команды и портфель проектов.
+# Источники в демо — CSV-выгрузки тайм-трекера и реестра проектов. В рабочей системе — выгрузки
+# или MCP-подключения только на чтение.
+version: 1
+
+semantic_models:
+  - name: timesheets
+    description: Учёт времени за месяц, одна строка — сотрудник.
+    source: timesheets
+    kind: table
+    key: employee
+    period_column: month
+    dimensions:
+      - {name: month, type: time}
+      - {name: role, type: categorical}
+    measures:
+      - {name: billable_hours, label: Оплачиваемые часы, column: billable_hours, agg: sum, unit: hours}
+      - {name: available_hours, label: Доступные часы, column: available_hours, agg: sum, unit: hours}
+
+  - name: engagements
+    description: Реестр проектов практики, одна строка — проект.
+    source: engagements
+    kind: table
+    key: code
+    dimensions:
+      - {name: status, type: categorical}
+      - {name: service, type: categorical}
+    measures:
+      - name: fee_in_progress
+        label: Гонорар проектов в работе
+        column: fee_eur
+        agg: sum
+        unit: EUR
+        filter: "status == 'в работе'"
+      - name: active_engagements
+        label: Проектов в работе
+        column: code
+        agg: count
+        unit: count
+        filter: "status == 'в работе'"
+
+metrics:
+  - name: billable_hours
+    label: Оплачиваемые часы
+    type: simple
+    type_params: {measure: billable_hours}
+
+  - name: available_hours
+    label: Доступные часы
+    type: simple
+    type_params: {measure: available_hours}
+
+  - name: utilization
+    label: Утилизация команды
+    description: Оплачиваемые часы / доступные часы, в процентах.
+    type: ratio
+    unit: percent
+    type_params: {numerator: billable_hours, denominator: available_hours}
+
+  - name: fee_in_progress
+    label: Гонорар проектов в работе
+    type: simple
+    type_params: {measure: fee_in_progress}
+
+  - name: active_engagements
+    label: Проектов в работе
+    type: simple
+    type_params: {measure: active_engagements}

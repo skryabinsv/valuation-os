@@ -1,0 +1,30 @@
+# Команды харнесов для scripts/run_golden.py. {prompt} заменяется текстом вопроса.
+# Флаги CLI меняются между версиями — проверьте `--help` своей версии перед прогоном.
+# parser: claude_stream_json | codex_json | plain (только ответ, без вызовов инструментов)
+
+harnesses:
+  claude-code:
+    model: "по умолчанию в Claude Code"
+    cmd: ["claude", "-p", "{prompt}", "--output-format", "stream-json", "--verbose",
+          "--allowedTools", "Read,Grep,Glob,Bash(python3 scripts/*)"]
+    parser: claude_stream_json
+    timeout: 600
+
+  codex:
+    model: "по умолчанию в Codex"
+    cmd: ["codex", "exec", "--json", "{prompt}"]
+    parser: codex_json
+    timeout: 600
+
+  opencode:
+    model: "задаётся в конфигурации OpenCode"
+    cmd: ["opencode", "run", "{prompt}"]
+    parser: plain
+    timeout: 600
+
+  # Пример: собственный шлюз к корпоративной модели. Скрипт читает промпт из stdin и печатает ответ.
+  # corporate:
+  #   model: "kimi / glm внутри периметра"
+  #   cmd: ["python3", "/path/to/my_agent.py"]
+  #   stdin: true
+  #   parser: plain

@@ -1,0 +1,12 @@
+# Управленческие данные практики. Положите выгрузки рядом и поправьте пути.
+scope: practice
+title: Загрузка команды и портфель проектов
+semantic:
+  - semantic/practice.yml
+reporting:
+  currency: EUR
+  scale: 1
+  unit_label: EUR
+data:
+  timesheets: timesheets.csv          # employee,role,month,billable_hours,available_hours
+  engagements: engagements_register.csv  # code,client,service,status,fee_eur,start,due,manager

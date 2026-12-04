@@ -1,0 +1,130 @@
+# Финансовые показатели проекта. Формат близок к dbt MetricFlow:
+# semantic_models → measures/dimensions, metrics → simple | derived | ratio.
+# Данные — реестр фактов проекта (engagements/<код>/facts.csv), путь задаёт scope.yml.
+version: 1
+
+semantic_models:
+  - name: facts
+    description: >
+      Реестр фактов проекта. Одна строка — одно число из исходного документа
+      со ссылкой на файл и место (source + locator), валютой, масштабом и базой.
+    source: facts
+    kind: fact_registry
+    defaults:
+      basis: audited
+    dimensions:
+      - name: period
+        type: time
+        description: Финансовый год (FY). Для статей баланса — на конец года (2025 = на 31.12.2025).
+      - name: basis
+        type: categorical
+        description: audited — аудированная; management — управленческая; adjustment — нормализующая корректировка; contract — по договору.
+    measures:
+      - {name: revenue, label: Выручка, fact: revenue}
+      - {name: ebit, label: Операционная прибыль (EBIT), fact: ebit}
+      - {name: depreciation_amortization, label: Амортизация (со знаком минус, как в отчётности), fact: depreciation_amortization}
+      - {name: net_income, label: Чистая прибыль, fact: net_income}
+      - {name: cash, label: Денежные средства и эквиваленты, fact: cash}
+      - {name: short_term_debt, label: Краткосрочные кредиты и займы, fact: short_term_debt}
+      - {name: long_term_debt, label: Долгосрочные кредиты и займы, fact: long_term_debt}
+      - {name: lease_liabilities, label: Обязательства по аренде (МСФО 16), fact: lease_liabilities}
+      - {name: trade_receivables, label: Торговая дебиторская задолженность, fact: trade_receivables}
+      - {name: inventory, label: Запасы, fact: inventory}
+      - {name: trade_payables, label: Торговая кредиторская задолженность, fact: trade_payables}
+      - name: normalization_adjustments
+        label: Нормализующие корректировки EBITDA (прибавляются)
+        fact: normalization_adjustment
+        basis: adjustment
+        agg: sum
+
+metrics:
+  - name: revenue
+    label: Выручка
+    type: simple
+    type_params: {measure: revenue}
+
+  - name: ebit
+    label: Операционная прибыль (EBIT)
+    type: simple
+    type_params: {measure: ebit}
+
+  - name: depreciation_amortization
+    label: Амортизация
+    type: simple
+    type_params: {measure: depreciation_amortization}
+
+  - name: net_income
+    label: Чистая прибыль
+    type: simple
+    type_params: {measure: net_income}
+
+  - name: ebitda
+    label: EBITDA
+    description: EBIT плюс амортизация. Амортизация хранится со знаком минус, поэтому берётся по модулю.
+    type: derived
+    type_params:
+      expr: ebit + abs(depreciation_amortization)
+      metrics: [ebit, depreciation_amortization]
+
+  - name: normalization_adjustments
+    label: Нормализующие корректировки
+    type: simple
+    type_params: {measure: normalization_adjustments}
+
+  - name: adjusted_ebitda
+    label: Скорректированная (нормализованная) EBITDA
+    description: >
+      EBITDA по аудированной отчётности плюс нормализующие корректировки из реестра фактов
+      (методика — kb/methodology/ebitda-normalization.md).
+    type: derived
+    type_params:
+      expr: ebitda + normalization_adjustments
+      metrics: [ebitda, normalization_adjustments]
+
+  - name: ebitda_margin
+    label: Рентабельность по EBITDA
+    type: ratio
+    unit: percent
+    type_params: {numerator: ebitda, denominator: revenue}
+
+  - name: cash
+    label: Денежные средства
+    type: simple
+    type_params: {measure: cash}
+
+  - name: short_term_debt
+    label: Краткосрочный долг
+    type: simple
+    type_params: {measure: short_term_debt}
+
+  - name: long_term_debt
+    label: Долгосрочный долг
+    type: simple
+    type_params: {measure: long_term_debt}
+
+  - name: lease_liabilities
+    label: Обязательства по аренде
+    type: simple
+    type_params: {measure: lease_liabilities}
+
+  - name: trade_receivables
+    label: Торговая дебиторская задолженность
+    type: simple
+    type_params: {measure: trade_receivables}
+
+  - name: inventory
+    label: Запасы
+    type: simple
+    type_params: {measure: inventory}
+
+  - name: trade_payables
+    label: Торговая кредиторская задолженность
+    type: simple
+    type_params: {measure: trade_payables}
+
+  - name: net_working_capital
+    label: Чистый оборотный капитал (торговый)
+    type: derived
+    type_params:
+      expr: trade_receivables + inventory - trade_payables
+      metrics: [trade_receivables, inventory, trade_payables]
