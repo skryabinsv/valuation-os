@@ -33,3 +33,6 @@ def test_sandbox_hides_answers(tmp_path):
     run_golden.build_sandbox(dest)
     assert (dest / "OS.md").is_file() and (dest / "demo").is_dir()
     assert not (dest / "evals").exists()
+    # Скиллы видны харнесам по общему пути .agents/skills (настоящая папка, не ссылка)
+    assert (dest / ".agents" / "skills" / "verify" / "SKILL.md").is_file()
+    assert not (dest / ".agents" / "skills").is_symlink()

@@ -12,13 +12,14 @@ description: Карта репозитория — описание каждог
 |---|---|
 | `README.md` | Что это за сетап, как начать в три шага, как устроена проверка цифр, что внутри |
 | `BLUEPRINT.md` | Главный файл для агента: первый разговор с руководителем практики, шесть вопросов, план развёртывания, что создать в папке, экзамен, экскурсия, START.md, обновление |
-| `AGENTS.md` | Указатель для Codex, OpenCode и других агентов: проверить SETUP.md, затем BLUEPRINT.md или OS.md; главное правило про цифры |
-| `CLAUDE.md` | Тот же указатель для Claude Code |
+| `AGENTS.md` | Указатель для Kimi Code CLI, Hermes Agent и других агентов: проверить SETUP.md, затем BLUEPRINT.md или OS.md; главное правило про цифры |
+| `CLAUDE.md` | Тот же указатель для агентов, которые читают CLAUDE.md (запасной файл инструкций в Hermes, Claude Code) |
 | `index.md` | Эта карта: описание каждого файла для поиска |
 | `LICENSE` | Лицензия MIT |
 | `NOTICE.md` | Благодарности: production-agentic-rag-course, chief-of-staff, elephant-goldfish-model, ai-companion-blueprint |
 | `Makefile` | Команды проверки: тесты, карта файлов, эталон golden set, плохие примеры, качество поиска |
 | `requirements.txt` | Зависимости Python: PyYAML для слоя, openpyxl для Excel, pypdf для PDF |
+| `.agents/skills` | Ссылка на папку skills/ — общее место скиллов, которое находят Kimi Code CLI и Hermes Agent (в Hermes после `hermes skills trust`) |
 
 ## Документация
 
@@ -28,7 +29,7 @@ description: Карта репозитория — описание каждог
 | `docs/data-integrity.md` | Правила работы с исходными данными: синтаксис цитат src/calc/assume, локаторы для CSV, текста, Excel, PDF; что проверяет скрипт и чего не проверяет |
 | `docs/access.md` | Доступ коллег и подчинённых к базе знаний без публичного доступа: уровни access, приватный репозиторий GitHub с ролью Read, сайт за Cloudflare Access, экспорт |
 | `docs/connectors.md` | Подключения к системам фирмы только на чтение: MCP и выгрузки для 1С, SAP, CRM, тайм-трекера, Jira, Confluence, GitLab, хранилища, рыночных баз |
-| `docs/harnesses-and-models.md` | Запуск в Claude Code, Codex, OpenCode; выбор модели по eval; корпоративная модель внутри периметра против облачной |
+| `docs/harnesses-and-models.md` | Харнесы и модели: Kimi Code CLI, Hermes Agent с Kimi или Z.ai (GLM-5.4), ZCode; скиллы, субагенты, eval, Kimi K3.1 Pro, GLM Coding Plan, модель в периметре, политика данных |
 
 ## Рабочие правила и шаблоны установки
 
@@ -112,7 +113,7 @@ description: Карта репозитория — описание каждог
 | `scripts/vos/citations.py` | Проверка цифр и ссылок в тексте по абзацам, пунктам и строкам таблиц; подписи таблиц; отчёт |
 | `scripts/vos/retrieval.py` | Поиск BM25 с русской основой слов, нарезка файлов на фрагменты, чтение описаний из index.md |
 | `scripts/vos/evalmetrics.py` | Метрики поиска (адаптированы из production-agentic-rag-course) и оценка ответа по вопросу golden set |
-| `scripts/vos/transcripts.py` | Разбор вывода Claude Code, Codex и простого текста в транскрипт: ответ и вызовы инструментов |
+| `scripts/vos/transcripts.py` | Разбор вывода Kimi Code CLI, Hermes Agent, Claude Code, Codex и простого текста в транскрипт: ответ и вызовы инструментов |
 
 ## Eval
 
@@ -123,7 +124,7 @@ description: Карта репозитория — описание каждог
 | `evals/examples/reference_transcripts.jsonl` | Эталонные ответы на все 26 вопросов — обязаны проходить все проверки |
 | `evals/examples/bad_transcripts.jsonl` | Девять типичных ошибок помощника — обязаны ловиться |
 | `evals/exam.md` | Контрольный экзамен для допуска к реальным данным: десять вопросов для прохождения в чате |
-| `evals/runner.yml` | Команды харнесов для прогона: Claude Code, Codex, OpenCode, свой шлюз к корпоративной модели |
+| `evals/runner.yml` | Команды харнесов для прогона: Kimi Code CLI, Hermes с Kimi, с GLM-5.4 и с моделью в периметре, ZCode; запасные Claude Code, Codex, OpenCode; команды судьи |
 
 ## Демо-данные (вымышленные)
 
@@ -185,3 +186,4 @@ description: Карта репозитория — описание каждог
 | `tests/test_citations.py` | Тесты проверки цитат: подтверждённые, без источника, не совпадает, битая ссылка, таблицы, вне найденного |
 | `tests/test_eval_examples.py` | Самопроверка golden set: эталон проходит, типичные ошибки ловятся, файлы вопросов существуют |
 | `tests/test_retrieval_and_repo.py` | Тесты поиска, полноты index.md и изоляции папки прогона |
+| `tests/test_transcripts.py` | Тесты разбора вывода Kimi Code CLI и Hermes Agent: ответ, вызовы инструментов, метрики слоя |

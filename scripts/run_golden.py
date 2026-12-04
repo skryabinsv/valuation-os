@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Прогон агента по golden set в изолированной папке с кешированием транскриптов.
 
-    python3 scripts/run_golden.py --harness claude-code --run-id 2026-12-04-claude
-    python3 scripts/run_golden.py --harness codex --run-id 2026-12-04-codex --only q09,q10
-    python3 scripts/run_golden.py --harness claude-code --run-id ... --force   # перезапустить и уже отвеченные
+    python3 scripts/run_golden.py --harness kimi --run-id 2026-12-04-kimi
+    python3 scripts/run_golden.py --harness hermes-zai --run-id 2026-12-04-glm --only q09,q10
+    python3 scripts/run_golden.py --harness hermes-kimi --run-id ... --force   # перезапустить и уже отвеченные
 
 Изоляция. Для каждого вопроса создаётся свежая временная папка, куда копируется только то, что агент
 должен видеть: правила (OS.md, AGENTS.md, CLAUDE.md), скиллы, семантический слой, скрипты, index.md и
@@ -39,7 +39,7 @@ PROMPT = """Режим проверки (eval). Ты — помощник рук
 Вопрос: {query}"""
 
 # Что копируется в изолированную папку (относительно корня репозитория)
-ALLOW = ["AGENTS.md", "CLAUDE.md", "index.md", "skills", "semantic", "scripts", "demo", "templates"]
+ALLOW = ["AGENTS.md", "CLAUDE.md", "index.md", "skills", ".agents", "semantic", "scripts", "demo", "templates"]
 RENAMES = {"system/OS.md": "OS.md", "system/GLOSSARY.md": "GLOSSARY.md", "demo/BUSINESS.md": "BUSINESS.md"}
 EXCLUDE_PATTERNS = ("__pycache__", "*.pyc", ".pytest_cache")
 
@@ -48,7 +48,8 @@ def build_sandbox(dest: Path) -> None:
     for rel in ALLOW:
         src = ROOT / rel
         if src.is_dir():
-            shutil.copytree(src, dest / rel, ignore=shutil.ignore_patterns(*EXCLUDE_PATTERNS))
+            # Ссылки (.agents/skills → skills) копируются как настоящие папки: так работает и на Windows
+            shutil.copytree(src, dest / rel, ignore=shutil.ignore_patterns(*EXCLUDE_PATTERNS), symlinks=False)
         elif src.is_file():
             shutil.copy2(src, dest / rel)
     for src_rel, dst_rel in RENAMES.items():
@@ -56,6 +57,11 @@ def build_sandbox(dest: Path) -> None:
             shutil.copy2(ROOT / src_rel, dest / dst_rel)
     (dest / "SETUP.md").write_text("stage: ready\nmode: eval\n", encoding="utf-8")
     assert not (dest / "evals").exists(), "evals/ не должна попадать в изолированную папку"
+    # Kimi Code и Hermes ищут AGENTS.md и .agents/skills/ от корня git-репозитория: делаем папку корнем
+    try:
+        subprocess.run(["git", "init", "-q"], cwd=dest, check=False, capture_output=True)
+    except FileNotFoundError:
+        pass
 
 
 def main() -> int:

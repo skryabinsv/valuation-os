@@ -1,8 +1,55 @@
 # Команды харнесов для scripts/run_golden.py. {prompt} заменяется текстом вопроса.
-# Флаги CLI меняются между версиями — проверьте `--help` своей версии перед прогоном.
-# parser: claude_stream_json | codex_json | plain (только ответ, без вызовов инструментов)
+# Каждый вопрос запускается в чистой временной папке (git-репозиторий без evals/), cwd = эта папка.
+# Флаги CLI меняются между версиями: перед первым прогоном сверьте `--help` своей версии
+# и проверьте разбор на одном вопросе: --only q09 --keep-sandbox.
+#
+# parser: kimi_stream_json | hermes_stream_json | claude_stream_json | codex_json | plain
+# plain — только текст ответа, без вызовов инструментов (проверка метрик слоя тогда не проводится).
 
 harnesses:
+  # Kimi Code CLI (Moonshot). Неинтерактивный режим разрешает файлы и команды автоматически,
+  # правила deny из config.toml продолжают действовать. Модель — алиас из `kimi` → /model.
+  kimi:
+    model: "kimi-code/kimi-for-coding (Kimi K3.1 Pro — выберите в /model)"
+    cmd: ["kimi", "-p", "{prompt}", "--output-format", "stream-json"]
+    parser: kimi_stream_json
+    timeout: 900
+
+  # Hermes Agent (Nous Research) с моделями Kimi. Ключ — KIMI_API_KEY в ~/.hermes/.env.
+  hermes-kimi:
+    model: "kimi-coding / kimi-for-coding"
+    cmd: ["hermes", "chat", "-q", "{prompt}", "--oneshot", "--format", "stream-json",
+          "--provider", "kimi-coding", "--model", "kimi-for-coding", "--max-turns", "40"]
+    parser: hermes_stream_json
+    timeout: 900
+
+  # Hermes Agent с GLM от Z.ai. Ключ GLM Coding Plan — GLM_API_KEY; GLM-5.4 доступна только по Coding Plan.
+  # Если модель не находится, задайте GLM_BASE_URL=https://api.z.ai/api/coding/paas/v4 и проверьте `hermes model`.
+  hermes-zai:
+    model: "zai / glm-5.4"
+    cmd: ["hermes", "chat", "-q", "{prompt}", "--oneshot", "--format", "stream-json",
+          "--provider", "zai", "--model", "glm-5.4", "--max-turns", "40"]
+    parser: hermes_stream_json
+    timeout: 900
+
+  # Hermes с моделью внутри периметра фирмы (например, открытые веса Kimi K3.1 Pro на своём сервере).
+  # Эндпоинт — модель по умолчанию в ~/.hermes/config.yaml: model.provider: custom, base_url, key_env.
+  # Удобно держать отдельный профиль Hermes для периметра и выбирать его глобальным флагом --profile.
+  hermes-local:
+    model: "custom endpoint внутри периметра"
+    cmd: ["hermes", "chat", "-q", "{prompt}", "--oneshot", "--format", "stream-json", "--max-turns", "40"]
+    parser: hermes_stream_json
+    timeout: 1200
+
+  # ZCode (Z.ai) — десктопный агент; у открытого CLI есть запуск без интерфейса (`zcode --prompt`),
+  # по умолчанию с режимом yolo. Формат вывода не документирован — берём текст целиком.
+  zcode:
+    model: "glm-5.4 (GLM Coding Plan)"
+    cmd: ["zcode", "--prompt", "{prompt}"]
+    parser: plain
+    timeout: 900
+
+  # Запасные варианты. GLM Coding Plan тоже подключается к Claude Code, Codex и OpenCode.
   claude-code:
     model: "по умолчанию в Claude Code"
     cmd: ["claude", "-p", "{prompt}", "--output-format", "stream-json", "--verbose",
@@ -22,9 +69,8 @@ harnesses:
     parser: plain
     timeout: 600
 
-  # Пример: собственный шлюз к корпоративной модели. Скрипт читает промпт из stdin и печатает ответ.
-  # corporate:
-  #   model: "kimi / glm внутри периметра"
-  #   cmd: ["python3", "/path/to/my_agent.py"]
-  #   stdin: true
-  #   parser: plain
+# Судья для рубрики (scripts/evaluate_answers.py --judge-cmd). Берите модель другого семейства,
+# чем проверяемая: проверяете Kimi — судит GLM, и наоборот.
+#   --judge-cmd "hermes chat --query-file - --oneshot -Q --provider zai --model glm-5.4"
+#   --judge-cmd "hermes chat --query-file - --oneshot -Q --provider kimi-coding --model kimi-for-coding"
+#   --judge-cmd "kimi -p {prompt}"

@@ -15,13 +15,15 @@ description: Прогон и пополнение golden set — проверк�
 
 ```bash
 # Агент отвечает на вопросы в изолированных папках, транскрипты кешируются
-python3 scripts/run_golden.py --harness claude-code --run-id 2026-12-04-claude --golden evals/my_golden.jsonl
+python3 scripts/run_golden.py --harness kimi --run-id 2026-12-04-kimi --golden evals/my_golden.jsonl
+python3 scripts/run_golden.py --harness hermes-zai --run-id 2026-12-04-glm --golden evals/my_golden.jsonl
 
 # Оценка по сохранённым транскриптам (можно повторять сколько угодно)
 python3 scripts/evaluate_answers.py --golden evals/my_golden.jsonl --transcripts evals/runs/2026-12-04-claude/transcripts.jsonl --verbose
 
 # С LLM-судьёй по рубрике (ответы судьи кешируются)
-python3 scripts/evaluate_answers.py ... --judge-cmd "claude -p"
+# Судья — другое семейство моделей, чем проверяемая: проверяли Kimi — судит GLM
+python3 scripts/evaluate_answers.py ... --judge-cmd "hermes chat --query-file - --oneshot -Q --provider zai --model glm-5.4"
 
 # Качество поиска и вклад index.md
 python3 scripts/evaluate_retrieval.py --golden evals/my_golden.jsonl

@@ -9,15 +9,15 @@ description: Как прогнать eval в контейнере — полна
 ```bash
 docker build -t valuation-os-eval -f docker/Dockerfile .
 
-# Установите харнес внутри образа (пример для Claude Code; для Codex — свой пакет):
-# docker run ... npm install -g @anthropic-ai/claude-code
+# Установите харнес внутри образа. Kimi Code CLI: npm install -g @moonshot-ai/kimi-code
+# Hermes Agent — по инструкции на hermes-agent.nousresearch.com
 
 docker run --rm -it \
   -v "$PWD":/work:ro \
   -v "$PWD/evals/runs":/work/evals/runs \
-  -e ANTHROPIC_API_KEY \
+  -e KIMI_API_KEY -e GLM_API_KEY \
   valuation-os-eval \
-  python3 scripts/run_golden.py --harness claude-code --run-id docker-2026-12-04
+  python3 scripts/run_golden.py --harness hermes-kimi --run-id docker-2026-12-04
 ```
 
 - Код и данные смонтированы только на чтение, записывать можно только в `evals/runs`.

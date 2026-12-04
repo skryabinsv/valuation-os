@@ -82,14 +82,15 @@ python3 scripts/evaluate_answers.py --golden evals/golden_set.example.jsonl --tr
 
 ## Судья
 
-`--judge-cmd` — любая команда, которая читает промпт из stdin и печатает JSON:
+`--judge-cmd` — любая команда, которая получает промпт из stdin или в аргументе `{prompt}` и печатает JSON:
 
 ```bash
-python3 scripts/evaluate_answers.py ... --judge-cmd "claude -p"
-python3 scripts/evaluate_answers.py ... --judge-cmd "python3 my_judge.py"   # свой шлюз к модели
+python3 scripts/evaluate_answers.py ... --judge-cmd "hermes chat --query-file - --oneshot -Q --provider zai --model glm-5.4"
+python3 scripts/evaluate_answers.py ... --judge-cmd "kimi -p {prompt}"     # промпт подставляется в {prompt}
+python3 scripts/evaluate_answers.py ... --judge-cmd "python3 my_judge.py"   # свой шлюз к модели (промпт из stdin)
 ```
 
-Судья должен быть сильнее проверяемой модели, а его вердикты выборочно проверяются руками.
+Судья — модель другого семейства, чем проверяемая (проверяли Kimi — судит GLM, и наоборот), не слабее её; его вердикты выборочно проверяются руками.
 
 Альтернатива — [DeepEval](https://github.com/confident-ai/deepeval): критерии рубрики переносятся в метрику G-Eval с порогом 0,7, жёсткие проверки остаются в `evaluate_answers.py`.
 

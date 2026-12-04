@@ -4,7 +4,7 @@
     python3 scripts/evaluate_answers.py --golden evals/golden_set.example.jsonl \
         --transcripts evals/examples/reference_transcripts.jsonl
     python3 scripts/evaluate_answers.py --golden evals/my_set.jsonl --transcripts evals/runs/<run>/transcripts.jsonl \
-        --judge-cmd "claude -p" --output evals/runs/<run>/report.json
+        --judge-cmd "hermes chat --query-file - --oneshot -Q --provider zai --model glm-5.4" --output evals/runs/<run>/report.json
 
 Три проверки на вопрос (как в «Как-строить-агента»), плюс жёсткие проверки цифр:
   1. Метрики — использовал ли агент нужные метрики слоя (из вызовов инструментов в транскрипте).
@@ -75,7 +75,12 @@ def judge(item, transcript, checker, cmd, cache, cache_path):
     if key in cache:
         verdict = cache[key]
     else:
-        proc = subprocess.run(shlex.split(cmd), input=prompt, capture_output=True, text=True, timeout=600)
+        parts = shlex.split(cmd)
+        if any("{prompt}" in p for p in parts):  # харнес принимает промпт аргументом (kimi -p {prompt})
+            proc = subprocess.run([p.replace("{prompt}", prompt) for p in parts], capture_output=True,
+                                  text=True, timeout=600)
+        else:  # харнес читает промпт из stdin (hermes chat --query-file - …)
+            proc = subprocess.run(parts, input=prompt, capture_output=True, text=True, timeout=600)
         raw = proc.stdout.strip()
         start, end = raw.find("{"), raw.rfind("}")
         try:
@@ -96,7 +101,7 @@ def main() -> int:
     ap.add_argument("--golden", type=Path, required=True)
     ap.add_argument("--transcripts", type=Path, required=True)
     ap.add_argument("--root", default=str(ROOT), help="корень, относительно которого разрешаются ссылки")
-    ap.add_argument("--judge-cmd", help="команда LLM-судьи: читает промпт из stdin, печатает JSON")
+    ap.add_argument("--judge-cmd", help="команда LLM-судьи: промпт из stdin или в аргументе {prompt}; печатает JSON")
     ap.add_argument("--threshold", type=float, default=0.7, help="порог рубрики")
     ap.add_argument("--output", type=Path)
     ap.add_argument("--only-answered", action="store_true",
